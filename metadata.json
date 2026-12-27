@@ -1,0 +1,6 @@
+{
+  "name": "Generator Loto 5/50 — 4 Liste",
+  "description": "Generator și verificator de variante Loto pe 4 liste (1–25 / 26–50, par/impar) cu scheme de reducere, regulă jumătăți, verificare extragere și export HTML autonom.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

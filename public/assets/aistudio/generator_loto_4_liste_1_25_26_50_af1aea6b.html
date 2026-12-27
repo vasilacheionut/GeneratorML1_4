@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Loto — 4 Liste (1–25 / 26–50)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #070d19;
+            color: #e2e8f0;
+        }
+        .ball {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .ball:hover {
+            transform: scale(1.08);
+        }
+        .ball-pp { background: #2563eb; color: #fff; } /* Bleumarin */
+        .ball-pi { background: #059669; color: #fff; } /* Verde */
+        .ball-ip { background: #9333ea; color: #fff; } /* Violet */
+        .ball-ii { background: #dc2626; color: #fff; } /* Roșu */
+        .ball-drawn {
+            outline: 2.5px solid #ffffff;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6">
+    <div class="max-w-6xl mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-7 shadow-2xl">
+        <!-- Antet -->
+        <div class="text-center mb-6">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 mb-3">
+                <span>SISTEM PE 4 LISTE (1–25 / 26–50 • PAR / IMPAR)</span>
+                <span>•</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></i>PP</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></i>PI</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></i>IP</span>
+                <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></i>II</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400">
+                Generator Loto — 4 Liste (1–25 / 26–50)
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">
+                Click pe bile pentru a marca numerele extrase (contur alb) sau folosește verificarea de jos.
+            </p>
+        </div>
+
+        <!-- Mesaj status -->
+        <div id="statusBox" class="hidden mb-5 p-3.5 rounded-xl text-sm font-medium border"></div>
+
+        <!-- Cele 2 jumătăți pe 2 coloane, fiecare cu 2 linii (Pare / Impare) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <!-- Jumătatea 1-25 -->
+            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                    <h2 class="font-bold text-slate-100">Jumătatea 1–25 <span class="text-xs text-slate-400 font-normal">(25 bile)</span></h2>
+                    <span class="text-xs text-slate-400 font-mono">12P • 13I</span>
+                </div>
+
+                <!-- Linia 1: 1-25 Pare -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-sky-400 font-semibold">Pare (12 bile)</span>
+                        <span id="countLine1" class="text-slate-400">12 nr</span>
+                    </div>
+                    <div id="ballsLine1" class="flex flex-wrap gap-2 mb-2"></div>
+                    <textarea id="line1Input" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500">2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24</textarea>
+                </div>
+
+                <div class="border-t border-slate-800/80 my-3"></div>
+
+                <!-- Linia 2: 1-25 Impare -->
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-emerald-400 font-semibold">Impare (13 bile)</span>
+                        <span id="countLine2" class="text-slate-400">13 nr</span>
+                    </div>
+                    <div id="ballsLine2" class="flex flex-wrap gap-2 mb-2"></div>
+                    <textarea id="line2Input" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25</textarea>
+                </div>
+            </div>
+
+            <!-- Jumătatea 26-50 -->
+            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                    <h2 class="font-bold text-slate-100">Jumătatea 26–50 <span class="text-xs text-slate-400 font-normal">(25 bile)</span></h2>
+                    <span class="text-xs text-slate-400 font-mono">13P • 12I</span>
+                </div>
+
+                <!-- Linia 3: 26-50 Pare -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-sky-400 font-semibold">Pare (13 bile)</span>
+                        <span id="countLine3" class="text-slate-400">13 nr</span>
+                    </div>
+                    <div id="ballsLine3" class="flex flex-wrap gap-2 mb-2"></div>
+                    <textarea id="line3Input" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500">26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50</textarea>
+                </div>
+
+                <div class="border-t border-slate-800/80 my-3"></div>
+
+                <!-- Linia 4: 26-50 Impare -->
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-emerald-400 font-semibold">Impare (12 bile)</span>
+                        <span id="countLine4" class="text-slate-400">12 nr</span>
+                    </div>
+                    <div id="ballsLine4" class="flex flex-wrap gap-2 mb-2"></div>
+                    <textarea id="line4Input" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setări generare -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+            <div>
+                <label for="modeSelect" class="block text-xs font-medium text-slate-300 mb-1">Schemă reducere pe liste</label>
+                <select id="modeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+                    <option value="schema_1_2_2" selected>Schemă 1-2-2 (3 din 4 liste)</option>
+                    <option value="schema_2_2_1">Schemă 2-2-1 (3 din 4 liste)</option>
+                    <option value="schema_1_1_1_2">Ponderat pe 4 liste</option>
+                    <option value="1_1_1_1_1">Echilibrat pe linii</option>
+                    <option value="free">Combinări libere</option>
+                </select>
+            </div>
+            <div>
+                <label for="halfRuleSelect" class="block text-xs font-medium text-slate-300 mb-1">Regulă Jumătăți</label>
+                <select id="halfRuleSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+                    <option value="any" selected>Orice repartizare</option>
+                    <option value="2_3">2 din 1–25 + 3 din 26–50</option>
+                    <option value="3_2">3 din 1–25 + 2 din 26–50</option>
+                    <option value="1_4">1 din 1–25 + 4 din 26–50</option>
+                    <option value="4_1">4 din 1–25 + 1 din 26–50</option>
+                </select>
+            </div>
+            <div>
+                <label for="fixedInput" class="block text-xs font-medium text-amber-300 mb-1">Numere Fixe (opțional)</label>
+                <input id="fixedInput" type="text" placeholder="Ex: 18, 38" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+            </div>
+            <div>
+                <label for="euroInput" class="block text-xs font-medium text-cyan-300 mb-1">Euronumere (opțional)</label>
+                <input id="euroInput" type="text" placeholder="Ex: 2, 7" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+            </div>
+            <div>
+                <label for="limitSelect" class="block text-xs font-medium text-slate-300 mb-1">Limită variante</label>
+                <select id="limitSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+                    <option value="1000">1.000</option>
+                    <option value="3000">3.000</option>
+                    <option value="5000" selected>5.000</option>
+                    <option value="15000">15.000</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Butoane acțiune -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <button id="generateBtn" type="button" class="flex-1 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition">
+                Generează Variante (4 Linii)
+            </button>
+            <button id="clearMarksBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-3.5 px-5 rounded-xl border border-slate-700 transition">
+                Curăță Marcajele
+            </button>
+            <button id="resetDefaultsBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3.5 px-5 rounded-xl border border-slate-700 transition">
+                Reset 1–50
+            </button>
+        </div>
+
+        <!-- Statistici -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-xs text-slate-400 uppercase">Sistem Complet</div>
+                <div id="statTotal" class="text-xl font-bold text-slate-100 mt-1">-</div>
+            </div>
+            <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 text-center">
+                <div class="text-xs text-emerald-300 uppercase">Variante Reduse</div>
+                <div id="statReduced" class="text-2xl font-extrabold text-emerald-400 mt-1">-</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-xs text-slate-400 uppercase">Reducere</div>
+                <div id="statSavings" class="text-xl font-bold text-cyan-400 mt-1">-</div>
+            </div>
+        </div>
+
+        <!-- Verificare extragere -->
+        <div id="resultsSection" class="hidden border-t border-slate-800 pt-6">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-5">
+                <h2 class="text-base font-bold text-slate-100 mb-2">Verificare Extragere (Numerele marcate cu alb)</h2>
+                <div class="flex flex-col sm:flex-row gap-3 mb-3">
+                    <input id="drawnMainInput" type="text" placeholder="Ex: 18, 38, 41, 43, 46" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100">
+                    <input id="drawnEuroInput" type="text" placeholder="Euro: 2, 7" class="sm:w-44 bg-slate-900 border border-cyan-800/60 rounded-xl px-4 py-2.5 text-sm text-cyan-100">
+                    <button id="checkBtn" type="button" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 py-2.5 rounded-xl transition">
+                        Verifică
+                    </button>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
+                    <input id="filterWinsCheckbox" type="checkbox" class="accent-amber-400 rounded">
+                    Afișează și sortează doar variantele cu 3–5 numere principale câștigate
+                </label>
+                <div id="checkSummary" class="hidden mt-3 text-xs text-slate-200 bg-slate-900 border border-amber-500/40 rounded-xl p-3"></div>
+            </div>
+
+            <div class="flex items-center justify-between mb-3">
+                <span id="displayedBadge" class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">0 variante</span>
+                <button id="copyBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-700 transition">
+                    Copiază variantele
+                </button>
+            </div>
+            <div id="ticketsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const DEFAULTS = [
+                '2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24',
+                '1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25',
+                '26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50',
+                '27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49'
+            ];
+
+            const lineInputs = [
+                document.getElementById('line1Input'),
+                document.getElementById('line2Input'),
+                document.getElementById('line3Input'),
+                document.getElementById('line4Input')
+            ];
+            const ballContainers = [
+                document.getElementById('ballsLine1'),
+                document.getElementById('ballsLine2'),
+                document.getElementById('ballsLine3'),
+                document.getElementById('ballsLine4')
+            ];
+            const countLabels = [
+                document.getElementById('countLine1'),
+                document.getElementById('countLine2'),
+                document.getElementById('countLine3'),
+                document.getElementById('countLine4')
+            ];
+
+            const statusBox = document.getElementById('statusBox');
+            const modeSelect = document.getElementById('modeSelect');
+            const halfRuleSelect = document.getElementById('halfRuleSelect');
+            const fixedInput = document.getElementById('fixedInput');
+            const euroInput = document.getElementById('euroInput');
+            const limitSelect = document.getElementById('limitSelect');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearMarksBtn = document.getElementById('clearMarksBtn');
+            const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+            const statTotal = document.getElementById('statTotal');
+            const statReduced = document.getElementById('statReduced');
+            const statSavings = document.getElementById('statSavings');
+            const resultsSection = document.getElementById('resultsSection');
+            const drawnMainInput = document.getElementById('drawnMainInput');
+            const drawnEuroInput = document.getElementById('drawnEuroInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const filterWinsCheckbox = document.getElementById('filterWinsCheckbox');
+            const checkSummary = document.getElementById('checkSummary');
+            const displayedBadge = document.getElementById('displayedBadge');
+            const copyBtn = document.getElementById('copyBtn');
+            const ticketsGrid = document.getElementById('ticketsGrid');
+
+            let currentTickets = [];
+            let drawnMainSet = new Set();
+            let drawnEuroSet = new Set();
+            let copyTextCache = '';
+
+            function setStatus(msg, type = 'info') {
+                if (!statusBox) return;
+                statusBox.className = 'mb-5 p-3.5 rounded-xl text-sm font-medium border ';
+                if (type === 'error') {
+                    statusBox.className += 'bg-red-950/60 border-red-500/60 text-red-200';
+                } else if (type === 'success') {
+                    statusBox.className += 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200';
+                } else {
+                    statusBox.className += 'bg-sky-950/60 border-sky-500/60 text-sky-200';
+                }
+                statusBox.textContent = msg;
+            }
+
+            function hideStatus() {
+                if (!statusBox) return;
+                statusBox.className = 'hidden mb-5 p-3.5 rounded-xl text-sm font-medium border';
+                statusBox.textContent = '';
+            }
+
+            function parseNums(raw) {
+                if (!raw || typeof raw !== 'string') return [];
+                const parts = raw.split(/[\s,;.]+/).filter(Boolean);
+                const set = new Set();
+                for (const p of parts) {
+                    const n = Number(p);
+                    if (Number.isFinite(n) && n >= 1 && n <= 50) set.add(n);
+                }
+                return Array.from(set).sort((a, b) => a - b);
+            }
+
+            // Clasă de culoare PP / PI / IP / II după paritatea cifrelor zecilor și unităților
+            function getParityClass(n) {
+                const tens = Math.floor(n / 10);
+                const units = n % 10;
+                const tEven = tens % 2 === 0;
+                const uEven = units % 2 === 0;
+                if (tEven && uEven) return 'ball-pp';
+                if (!tEven && uEven) return 'ball-ip';
+                if (tEven && !uEven) return 'ball-pi';
+                return 'ball-ii';
+            }
+
+            function toggleDrawnNumber(num) {
+                const current = new Set(parseNums(drawnMainInput.value));
+                if (current.has(num)) {
+                    current.delete(num);
+                } else {
+                    current.add(num);
+                }
+                const sorted = Array.from(current).sort((a, b) => a - b);
+                drawnMainInput.value = sorted.join(', ');
+                drawnMainSet = new Set(sorted);
+                renderAllBalls();
+                if (currentTickets.length > 0 && drawnMainSet.size > 0) {
+                    runCheck(false);
+                }
+            }
+
+            function renderAllBalls() {
+                for (let i = 0; i < 4; i++) {
+                    const nums = parseNums(lineInputs[i].value);
+                    countLabels[i].textContent = `${nums.length} nr`;
+                    const container = ballContainers[i];
+                    container.innerHTML = '';
+                    nums.forEach(n => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = `ball ${getParityClass(n)} ${drawnMainSet.has(n) ? 'ball-drawn' : ''}`;
+                        btn.textContent = n;
+                        btn.title = `Click pentru a marca/demarca ${n}`;
+                        btn.addEventListener('click', () => toggleDrawnNumber(n));
+                        container.appendChild(btn);
+                    });
+                }
+            }
+
+            function binomial(n, k) {
+                if (k < 0 || k > n) return 0;
+                if (k === 0 || k === n) return 1;
+                let res = 1;
+                for (let i = 1; i <= Math.min(k, n - k); i++) {
+                    res = (res * (n - i + 1)) / i;
+                }
+                return Math.round(res);
+            }
+
+            function combinations(arr, k, maxResults = Infinity) {
+                const out = [];
+                if (!Array.isArray(arr) || arr.length === 0) return out;
+                const kNum = Number(k);
+                if (!Number.isFinite(kNum) || kNum < 0 || kNum > arr.length) return out;
+                if (kNum === 0) return [[]];
+                const cap = Number.isFinite(maxResults) && maxResults > 0 ? maxResults : Infinity;
+
+                function dfs(start, cur) {
+                    if (out.length >= cap) return;
+                    if (cur.length === kNum) {
+                        out.push([...cur]);
+                        return;
+                    }
+                    for (let i = start; i < arr.length; i++) {
+                        cur.push(arr[i]);
+                        dfs(i + 1, cur);
+                        cur.pop();
+                        if (out.length >= cap) return;
+                    }
+                }
+                dfs(0, []);
+                return out;
+            }
+
+            function generateByLines(lines, fixed, mode, limit, halfRule) {
+                const cleanLines = [0, 1, 2, 3].map(i => lines[i] || []);
+                const safeFixed = Array.isArray(fixed) ? fixed : [];
+                const seen = new Set();
+                const result = [];
+
+                function matchesHalfRule(unique) {
+                    if (!halfRule || halfRule === 'any') return true;
+                    const h1 = unique.filter(n => n <= 25).length;
+                    const h2 = unique.filter(n => n >= 26).length;
+                    if (halfRule === '2_3') return h1 === 2 && h2 === 3;
+                    if (halfRule === '3_2') return h1 === 3 && h2 === 2;
+                    if (halfRule === '1_4') return h1 === 1 && h2 === 4;
+                    if (halfRule === '4_1') return h1 === 4 && h2 === 1;
+                    return true;
+                }
+
+                function addTicket(nums) {
+                    const unique = Array.from(new Set([...safeFixed, ...(nums || [])])).sort((a, b) => a - b);
+                    if (unique.length !== 5) return false;
+                    if (!matchesHalfRule(unique)) return false;
+                    const key = unique.join(',');
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    result.push(unique);
+                    return result.length >= limit;
+                }
+
+                if (mode === '1_1_1_1_1') {
+                    const need = 5 - safeFixed.length;
+                    if (need === 0) {
+                        addTicket([]);
+                    } else {
+                        function dfs(idx, cur) {
+                            if (result.length >= limit) return;
+                            if (cur.length === need) {
+                                addTicket(cur);
+                                return;
+                            }
+                            if (idx >= 4) return;
+                            for (const n of cleanLines[idx]) {
+                                cur.push(n);
+                                dfs(idx + 1, cur);
+                                cur.pop();
+                                if (result.length >= limit) return;
+                            }
+                            if (4 - idx - 1 >= need - cur.length) {
+                                dfs(idx + 1, cur);
+                            }
+                        }
+                        dfs(0, []);
+                    }
+                } else if (mode === 'schema_1_2_2' || mode === 'schema_2_2_1') {
+                    const patterns = mode === 'schema_1_2_2'
+                        ? [[1, 2, 2], [2, 1, 2], [2, 2, 1]]
+                        : [[2, 2, 1], [2, 1, 2], [1, 2, 2]];
+                    const activeIndices = [0, 1, 2, 3].filter(i => cleanLines[i].length > 0);
+                    const trios = combinations(activeIndices, 3);
+
+                    for (const trio of trios) {
+                        for (const pat of patterns) {
+                            const pools = trio.map((li, idx) => combinations(cleanLines[li], pat[idx]));
+                            if (pools.some(p => p.length === 0)) continue;
+                            function dfsPat(pIdx, cur) {
+                                if (result.length >= limit) return;
+                                if (pIdx === 3) {
+                                    addTicket(cur.flat());
+                                    return;
+                                }
+                                const list = pools[pIdx];
+                                const step = list.length > 35 ? Math.ceil(list.length / 35) : 1;
+                                for (let i = 0; i < list.length; i += step) {
+                                    cur.push(list[i]);
+                                    dfsPat(pIdx + 1, cur);
+                                    cur.pop();
+                                    if (result.length >= limit) return;
+                                }
+                            }
+                            dfsPat(0, []);
+                            if (result.length >= limit) return;
+                        }
+                    }
+                } else if (mode === 'schema_1_1_1_2') {
+                    const weights = [
+                        [2, 1, 1, 1],
+                        [1, 2, 1, 1],
+                        [2, 2, 1, 0],
+                        [1, 2, 2, 0],
+                        [2, 1, 0, 2]
+                    ];
+                    for (const w of weights) {
+                        const pools = cleanLines.map((cl, i) => w[i] === 0 ? [[]] : combinations(cl, w[i]));
+                        if (pools.some(p => p.length === 0)) continue;
+                        function dfsW(idx, cur) {
+                            if (result.length >= limit) return;
+                            if (idx === 4) {
+                                addTicket(cur.flat());
+                                return;
+                            }
+                            const list = pools[idx];
+                            const step = list.length > 25 ? Math.ceil(list.length / 25) : 1;
+                            for (let i = 0; i < list.length; i += step) {
+                                cur.push(list[i]);
+                                dfsW(idx + 1, cur);
+                                cur.pop();
+                                if (result.length >= limit) return;
+                            }
+                        }
+                        dfsW(0, []);
+                        if (result.length >= limit) return;
+                    }
+                } else {
+                    const pool = Array.from(new Set(cleanLines.flat())).sort((a, b) => a - b);
+                    const need = 5 - safeFixed.length;
+                    const combos = combinations(pool, need, limit * 2);
+                    for (const c of combos) {
+                        if (addTicket(c)) break;
+                    }
+                }
+                return result;
+            }
+
+            function renderTickets() {
+                ticketsGrid.innerHTML = '';
+                const isChecking = drawnMainSet.size > 0;
+                const filter35 = isChecking && filterWinsCheckbox.checked;
+
+                const items = currentTickets.map((t, idx) => {
+                    const mainMatches = t.main.filter(n => drawnMainSet.has(n)).length;
+                    const euroMatches = (t.euro || []).filter(n => drawnEuroSet.has(n)).length;
+                    return { idx, main: t.main, euro: t.euro || [], mainMatches, euroMatches };
+                });
+
+                const list = filter35
+                    ? items.filter(x => x.mainMatches >= 3).sort((a, b) => (b.mainMatches - a.mainMatches) || (b.euroMatches - a.euroMatches))
+                    : items;
+
+                displayedBadge.textContent = filter35
+                    ? `${list.length} / ${currentTickets.length} câștigătoare (3–5)`
+                    : `${currentTickets.length.toLocaleString('ro-RO')} variante`;
+
+                if (list.length === 0) {
+                    ticketsGrid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-6 text-sm">Nu există variante care să respecte filtrul.</div>';
+                    copyTextCache = '';
+                    return;
+                }
+
+                const lines = [];
+                list.forEach(item => {
+                    const mainHtml = item.main.map(n => {
+                        const hit = drawnMainSet.has(n);
+                        return `<span class="px-1.5 py-0.5 rounded text-xs font-bold ${hit ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-emerald-300'}">${n}</span>`;
+                    }).join('');
+
+                    const euroHtml = item.euro.length
+                        ? `<span class="text-slate-500 text-xs mx-1">+</span>` + item.euro.map(n => {
+                            const hit = drawnEuroSet.has(n);
+                            return `<span class="px-1.5 py-0.5 rounded text-xs font-bold ${hit ? 'bg-cyan-300 text-slate-950' : 'bg-cyan-950 text-cyan-300'}">${n}</span>`;
+                        }).join('')
+                        : '';
+
+                    const badge = isChecking && item.mainMatches >= 2
+                        ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${item.mainMatches >= 3 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-amber-200'}">${item.mainMatches}+${item.euroMatches}</span>`
+                        : '';
+
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl p-3 border ${isChecking && item.mainMatches >= 3 ? 'bg-amber-950/30 border-amber-400/70' : 'bg-slate-950/70 border-slate-800'}`;
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-mono text-slate-500">#${item.idx + 1}</span>
+                            ${badge}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">${mainHtml}${euroHtml}</div>
+                    `;
+                    ticketsGrid.appendChild(card);
+                    lines.push(`${item.idx + 1}. ${item.main.join(', ')}${item.euro.length ? ' + E: ' + item.euro.join(', ') : ''}`);
+                });
+
+                copyTextCache = lines.join('\n');
+            }
+
+            function runCheck(showToast = true) {
+                drawnMainSet = new Set(parseNums(drawnMainInput.value));
+                drawnEuroSet = new Set(parseNums(drawnEuroInput.value));
+                renderAllBalls();
+                renderTickets();
+
+                if (!currentTickets.length) return;
+                if (!drawnMainSet.size) {
+                    checkSummary.classList.add('hidden');
+                    return;
+                }
+
+                const counts = { 5: 0, 4: 0, 3: 0, 2: 0 };
+                currentTickets.forEach(t => {
+                    const hits = t.main.filter(n => drawnMainSet.has(n)).length;
+                    if (counts[hits] !== undefined) counts[hits]++;
+                });
+
+                checkSummary.classList.remove('hidden');
+                checkSummary.innerHTML = `
+                    <strong class="text-amber-300">Rezultat verificare (${Array.from(drawnMainSet).sort((a, b) => a - b).join(', ')}):</strong>
+                    5/5: <b>${counts[5]}</b> • 4/5: <b>${counts[4]}</b> • 3/5: <b>${counts[3]}</b> • 2/5: <b>${counts[2]}</b>
+                `;
+                if (showToast) setStatus('Verificare completă! Numerele marcate cu alb sunt sincronizate.', 'success');
+            }
+
+            lineInputs.forEach(inp => inp.addEventListener('input', renderAllBalls));
+
+            generateBtn.addEventListener('click', () => {
+                try {
+                    hideStatus();
+                    const lines = lineInputs.map(el => parseNums(el.value));
+                    const fixed = parseNums(fixedInput.value);
+                    if (fixed.length > 5) {
+                        setStatus('Poți introduce maximum 5 numere fixe.', 'error');
+                        return;
+                    }
+                    const nonEmpty = lines.filter(l => l.length > 0).length;
+                    if (nonEmpty === 0) {
+                        setStatus('Completează cel puțin o linie cu numere.', 'error');
+                        return;
+                    }
+
+                    const limit = Number(limitSelect.value) || 5000;
+                    const combos = generateByLines(lines, fixed, modeSelect.value, limit, halfRuleSelect.value);
+                    const euroList = parseNums(euroInput.value);
+                    const euroPairs = euroList.length >= 2 ? combinations(euroList, 2, 200) : [];
+
+                    currentTickets = combos.map((main, idx) => ({
+                        main,
+                        euro: euroPairs.length ? euroPairs[idx % euroPairs.length] : (euroList.length === 1 ? [euroList[0]] : [])
+                    }));
+
+                    const unionLen = new Set(lines.flat()).size;
+                    const totalFull = binomial(unionLen, 5);
+                    const reduced = currentTickets.length;
+                    const savings = totalFull > 0 ? Math.max(0, (1 - reduced / totalFull) * 100).toFixed(1) : '0.0';
+
+                    statTotal.textContent = totalFull.toLocaleString('ro-RO');
+                    statReduced.textContent = reduced.toLocaleString('ro-RO');
+                    statSavings.textContent = `${savings}%`;
+
+                    resultsSection.classList.remove('hidden');
+                    runCheck(false);
+                    setStatus(`S-au generat ${reduced.toLocaleString('ro-RO')} variante pe cele 4 linii.`, 'success');
+                } catch (err) {
+                    setStatus('Eroare la generare: ' + (err && err.message ? err.message : String(err)), 'error');
+                }
+            });
+
+            clearMarksBtn.addEventListener('click', () => {
+                drawnMainInput.value = '';
+                drawnEuroInput.value = '';
+                drawnMainSet = new Set();
+                drawnEuroSet = new Set();
+                checkSummary.classList.add('hidden');
+                renderAllBalls();
+                if (currentTickets.length) renderTickets();
+                setStatus('Marcajele albe au fost curățate.', 'info');
+            });
+
+            resetDefaultsBtn.addEventListener('click', () => {
+                for (let i = 0; i < 4; i++) lineInputs[i].value = DEFAULTS[i];
+                fixedInput.value = '';
+                euroInput.value = '';
+                renderAllBalls();
+                setStatus('Listele 1–50 au fost resetate la schema standard.', 'info');
+            });
+
+            checkBtn.addEventListener('click', () => runCheck(true));
+            filterWinsCheckbox.addEventListener('change', renderTickets);
+
+            copyBtn.addEventListener('click', () => {
+                if (!copyTextCache) return;
+                const ta = document.createElement('textarea');
+                ta.value = copyTextCache;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    setStatus('Variantele au fost copiate în clipboard.', 'success');
+                } catch (_) {
+                    setStatus('Nu s-a putut copia automat.', 'error');
+                }
+                document.body.removeChild(ta);
+            });
+
+            renderAllBalls();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Loto 5/50 — 4 Liste (Autonom)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html {
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .ball-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease;
+    }
+    .ball-btn:hover { transform: translateY(-1px) scale(1.06); }
+    .ball-btn:active { transform: scale(0.96); }
+    .ball-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+    .ball-pp { background-color: #1d4ed8; color: #ffffff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+    .ball-pi { background-color: #059669; color: #ffffff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+    .ball-ip { background-color: #7c3aed; color: #ffffff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+    .ball-ii { background-color: #dc2626; color: #ffffff; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+    .ball-drawn {
+      outline: 2.5px solid #ffffff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+    }
+    .ball-fixed { box-shadow: inset 0 0 0 2px #f59e0b; }
+    .ball-color-excluded { opacity: 0.28; filter: grayscale(40%); }
+    @media (prefers-reduced-motion: reduce) { .ball-btn { transition: none; } }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased">
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+      <a href="#top" class="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">Generator Loto 5/50</a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+        <a href="#liste" class="hover:text-white transition-colors whitespace-nowrap shrink-0">Cele 4 Liste</a>
+        <a href="#configurare" class="hover:text-white transition-colors whitespace-nowrap shrink-0">Cotă 4 Linii</a>
+        <a href="#verificare" class="hover:text-white transition-colors whitespace-nowrap shrink-0">Verificare</a>
+        <a href="#selfcheck" class="hover:text-white transition-colors whitespace-nowrap shrink-0">Self-Check</a>
+      </nav>
+      <button id="topSelfCheckBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-white text-slate-950 transition-colors whitespace-nowrap shrink-0">Rulează Self-Check</button>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <section class="space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div class="max-w-2xl">
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white" style="text-wrap: balance;">
+            Generator și verificator Loto pe 4 liste
+          </h1>
+          <p class="text-sm sm:text-base text-slate-400 mt-2 leading-relaxed">
+            Alege direct câte numere (total = 5) se iau din fiecare din cele 4 liste. Click pe bile pentru a marca cu
+            contur alb numerele reale ieșite în extragerea verificată.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300 lg:pb-1">
+          <span class="text-slate-400 font-medium">Culori zeci / unități:</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-3 h-3 rounded-full bg-[#1d4ed8]"></span>PP Bleumarin</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-3 h-3 rounded-full bg-[#059669]"></span>PI Verde</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-3 h-3 rounded-full bg-[#7c3aed]"></span>IP Violet</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-3 h-3 rounded-full bg-[#dc2626]"></span>II Roșu</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="w-3 h-3 rounded-full bg-slate-700 outline outline-2 outline-white outline-offset-1"></span>Extras</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="statusBox" class="hidden rounded-xl border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
+
+    <!-- 1. Cele 4 liste -->
+    <section id="liste" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 flex flex-col justify-between gap-6">
+        <div class="flex items-baseline justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-base font-bold text-white">Jumătatea 1–25</h2>
+          <span id="half1Summary" class="font-mono-num text-xs text-slate-400">25 bile · 12P / 13I</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div><label for="line1Input" class="text-sm font-semibold text-slate-100">Linia 1 · Pare</label><span id="countLine1" class="text-xs text-slate-400 ml-2 font-mono-num">(12 bile)</span></div>
+            <span id="drawnLine1" class="font-mono-num text-xs text-white"></span>
+          </div>
+          <div id="ballsLine1" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+          <textarea id="line1Input" rows="2" class="w-full rounded-xl border border-slate-700/80 bg-[#0b1120] px-3.5 py-2.5 font-mono-num text-xs text-slate-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500">2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24</textarea>
+        </div>
+        <div class="pt-5 border-t border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div><label for="line2Input" class="text-sm font-semibold text-slate-100">Linia 2 · Impare</label><span id="countLine2" class="text-xs text-slate-400 ml-2 font-mono-num">(13 bile)</span></div>
+            <span id="drawnLine2" class="font-mono-num text-xs text-white"></span>
+          </div>
+          <div id="ballsLine2" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+          <textarea id="line2Input" rows="2" class="w-full rounded-xl border border-slate-700/80 bg-[#0b1120] px-3.5 py-2.5 font-mono-num text-xs text-slate-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500">1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25</textarea>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 flex flex-col justify-between gap-6">
+        <div class="flex items-baseline justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-base font-bold text-white">Jumătatea 26–50</h2>
+          <span id="half2Summary" class="font-mono-num text-xs text-slate-400">25 bile · 13P / 12I</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div><label for="line3Input" class="text-sm font-semibold text-slate-100">Linia 3 · Pare</label><span id="countLine3" class="text-xs text-slate-400 ml-2 font-mono-num">(13 bile)</span></div>
+            <span id="drawnLine3" class="font-mono-num text-xs text-white"></span>
+          </div>
+          <div id="ballsLine3" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+          <textarea id="line3Input" rows="2" class="w-full rounded-xl border border-slate-700/80 bg-[#0b1120] px-3.5 py-2.5 font-mono-num text-xs text-slate-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500">26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50</textarea>
+        </div>
+        <div class="pt-5 border-t border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div><label for="line4Input" class="text-sm font-semibold text-slate-100">Linia 4 · Impare</label><span id="countLine4" class="text-xs text-slate-400 ml-2 font-mono-num">(12 bile)</span></div>
+            <span id="drawnLine4" class="font-mono-num text-xs text-white"></span>
+          </div>
+          <div id="ballsLine4" class="flex flex-wrap gap-2 min-h-[42px]"></div>
+          <textarea id="line4Input" rows="2" class="w-full rounded-xl border border-slate-700/80 bg-[#0b1120] px-3.5 py-2.5 font-mono-num text-xs text-slate-200 leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500">27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cotă exactă pe cele 4 linii (fără dropdown-uri redundante sau conflicte) -->
+    <section id="configurare" class="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white">Cotă exactă pe cele 4 linii și generare</h2>
+        <span id="poolSummary" class="font-mono-num text-xs text-slate-400">Pool dedus automat: 50 numere distincte</span>
+      </div>
+
+      <!-- Presetări rapide -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="presetsWrap" class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-400 mr-1">Presetări rapide:</span>
+        </div>
+        <button id="copyQuotaMarksBtn" type="button" class="hidden text-xs font-medium text-sky-400 hover:text-sky-300 whitespace-nowrap">
+          Preia cota din cele 5 marcaje albe
+        </button>
+      </div>
+
+      <!-- Cele 4 cote exacte — poziționate identic cu cele 2 jumătăți -->
+      <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-4 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="quotaGrid"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs pt-2 border-t border-slate-800/80">
+          <span id="quotaTotalInfo" class="font-mono-num text-slate-300"></span>
+          <button id="generateAllQuotaBtn" type="button" class="hidden text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2 self-start sm:self-auto whitespace-nowrap"></button>
+        </div>
+      </div>
+
+      <!-- Filtru opțional pe culori zeci / unități (PP / PI / IP / II) -->
+      <div class="rounded-xl border border-slate-800 bg-[#0b1120] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-white">Filtru culori (zeci / unități)</span>
+            <span class="text-[11px] text-slate-400">Opțional · alege exact câte bile (0–5) sau „Orice”</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="copyColorsMarksBtn" type="button" class="hidden text-xs font-medium text-sky-400 hover:text-sky-300 whitespace-nowrap">Preia culorile din marcajele albe</button>
+            <button id="resetColorsBtn" type="button" class="hidden text-xs font-medium text-slate-400 hover:text-white whitespace-nowrap">Resetează culori</button>
+          </div>
+        </div>
+        <div id="distinctColorsWrap" class="flex flex-wrap items-center gap-2 pt-0.5"></div>
+        <div id="colorFilterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Doar cele 3 câmpuri fără conflicte -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="space-y-1.5">
+          <label for="fixedInput" class="block text-xs font-medium text-amber-300">Numere Fixe (opțional, max 5)</label>
+          <input id="fixedInput" type="text" placeholder="Ex: 18, 38" class="w-full rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2.5 font-mono-num text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="euroInput" class="block text-xs font-medium text-cyan-300">Euronumere (opțional)</label>
+          <input id="euroInput" type="text" placeholder="Ex: 2, 7" class="w-full rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2.5 font-mono-num text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="limitSelect" class="block text-xs font-medium text-slate-300">Limită variante</label>
+          <select id="limitSelect" class="w-full rounded-xl border border-slate-700 bg-[#0b1120] px-3 py-2.5 font-mono-num text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="1000">1.000</option>
+            <option value="3000">3.000</option>
+            <option value="5000" selected>5.000</option>
+            <option value="15000">15.000</option>
+            <option value="50000">50.000</option>
+            <option value="0">Toate (max 120.000)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <button id="generateBtn" type="button" class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-6 py-3.5 transition-colors whitespace-nowrap">Generează Variante (1-0-2-2)</button>
+        <button id="clearMarksBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm px-5 py-3.5 border border-slate-700 transition-colors whitespace-nowrap">Curăță Marcajele</button>
+        <button id="resetDefaultsBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm px-5 py-3.5 border border-slate-700 transition-colors whitespace-nowrap">Reset 1–50</button>
+      </div>
+
+      <div id="mathNote" class="rounded-xl border border-slate-800 bg-[#0b1120] px-4 py-3 text-xs text-slate-400 leading-relaxed"></div>
+    </section>
+
+    <!-- 3. Statistici -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-slate-800 rounded-2xl bg-[#111827] divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
+      <div class="p-5 sm:text-center">
+        <div id="statTotalLabel" class="text-xs font-medium text-slate-400">Sistem Complet C(50, 5)</div>
+        <div id="statTotal" class="font-mono-num text-2xl font-bold text-white mt-1">—</div>
+      </div>
+      <div class="p-5 sm:text-center">
+        <div class="text-xs font-medium text-slate-300">Total Cotă Activă</div>
+        <div id="statSchemaTotal" class="font-mono-num text-2xl font-bold text-cyan-300 mt-1">—</div>
+      </div>
+      <div class="p-5 sm:text-center">
+        <div class="text-xs font-medium text-emerald-300">Variante Generate</div>
+        <div id="statReduced" class="font-mono-num text-2xl font-bold text-emerald-400 mt-1">—</div>
+      </div>
+      <div class="p-5 sm:text-center">
+        <div class="text-xs font-medium text-slate-400">Reducere Față de Complet</div>
+        <div id="statSavings" class="font-mono-num text-2xl font-bold text-sky-400 mt-1">—</div>
+      </div>
+    </section>
+
+    <p id="distNote" class="hidden text-xs text-slate-400 -mt-5 px-1 font-mono-num"></p>
+
+    <!-- 4. Verificare -->
+    <section id="verificare" class="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white">Verificare extragere (sincronizată cu marcajele albe)</h2>
+        <span id="drawnCountText" class="text-xs text-slate-400 font-mono-num">Niciun număr marcat</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="drawnMainInput" type="text" placeholder="Numere extrase (ex: 18, 38, 41, 43, 46)" class="flex-1 rounded-xl border border-slate-700 bg-[#0b1120] px-4 py-2.5 font-mono-num text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="drawnEuroInput" type="text" placeholder="Euronumere (ex: 2, 7)" class="sm:w-48 rounded-xl border border-slate-700 bg-[#0b1120] px-4 py-2.5 font-mono-num text-sm text-cyan-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+        <button id="checkBtn" type="button" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm px-6 py-2.5 transition-colors whitespace-nowrap shrink-0">Verifică</button>
+      </div>
+
+      <div id="checkSummary" class="hidden rounded-xl border border-amber-400/35 bg-[#0b1120] px-4 py-3.5 text-sm"></div>
+
+      <div id="resultsControls" class="hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-2 border-t border-slate-800/90">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer mr-2">
+            <input id="filterWinsCheckbox" type="checkbox" class="accent-amber-400 rounded" />
+            Doar câștigătoare (3–5)
+          </label>
+          <span id="displayedBadge" class="text-xs text-slate-400 font-mono-num">0 variante</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="copyBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors whitespace-nowrap">Copiază variantele</button>
+          <button id="downloadTxtBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors whitespace-nowrap">Descarcă TXT</button>
+        </div>
+      </div>
+
+      <div id="ticketsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[34rem] overflow-y-auto pr-1">
+        <div class="col-span-full rounded-xl border border-slate-800 bg-[#0b1120] py-10 px-4 text-center text-sm text-slate-400">
+          Nu ai generat încă variante. Apasă butonul „Generează Variante”.
+        </div>
+      </div>
+
+      <div id="loadMoreWrap" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2 pt-2">
+        <span id="loadMoreInfo" class="text-xs text-slate-400 font-mono-num"></span>
+        <div class="flex items-center gap-2">
+          <button id="loadMoreBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors whitespace-nowrap">Arată mai multe</button>
+          <button id="showAllBtn" type="button" class="px-4 py-2 text-xs font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap">Arată toate</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Self-Check -->
+    <section id="selfcheck" class="rounded-2xl border border-slate-800 bg-[#111827] p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Verificări automate (Self-Check)</h2>
+          <p class="text-xs text-slate-400 mt-1">Testează defensiv parseNums, combinations, cota exactă 1-0-2-2 (fără fixe) și protecțiile pe cazuri limită.</p>
+        </div>
+        <button id="selfCheckBtn" type="button" class="px-4 py-2.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors whitespace-nowrap shrink-0">Rulează Self-Check</button>
+      </div>
+      <div id="selfCheckOutput" class="hidden border-t border-slate-800 pt-3 divide-y divide-slate-800/80"></div>
+    </section>
+
+    <footer class="border-t border-slate-800/80 pt-5 pb-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Generator Loto 5/50 · 4 Liste (1–25 / 26–50)</span>
+      <span>Joacă responsabil · Fișier HTML autonom local</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULTS = [
+        '2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24',
+        '1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25',
+        '26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50',
+        '27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49'
+      ];
+      var LINE_SHORT = ['L1 Pare (1–25)', 'L2 Impare (1–25)', 'L3 Pare (26–50)', 'L4 Impare (26–50)'];
+      var LINE_LABELS = ['Linia 1 · Pare', 'Linia 2 · Impare', 'Linia 3 · Pare', 'Linia 4 · Impare'];
+      var QUOTA_PRESETS = [
+        { label: '1-0-2-2', quota: [1, 0, 2, 2] },
+        { label: '0-1-2-2', quota: [0, 1, 2, 2] },
+        { label: '2-2-1-0', quota: [2, 2, 1, 0] },
+        { label: '2-0-2-1', quota: [2, 0, 2, 1] },
+        { label: '2-1-1-1', quota: [2, 1, 1, 1] },
+        { label: '1-1-2-1', quota: [1, 1, 2, 1] },
+        { label: '1-1-1-2', quota: [1, 1, 1, 2] }
+      ];
+      var DEFAULT_QUOTA = [1, 0, 2, 2];
+      var MAX_SAFE_LIMIT = 120000;
+      var PAGE_SIZE = 120;
+
+      function $(id) { return document.getElementById(id); }
+
+      var dom = {
+        lineInputs: [$('line1Input'), $('line2Input'), $('line3Input'), $('line4Input')],
+        ballContainers: [$('ballsLine1'), $('ballsLine2'), $('ballsLine3'), $('ballsLine4')],
+        countLabels: [$('countLine1'), $('countLine2'), $('countLine3'), $('countLine4')],
+        drawnLabels: [$('drawnLine1'), $('drawnLine2'), $('drawnLine3'), $('drawnLine4')],
+        half1Summary: $('half1Summary'),
+        half2Summary: $('half2Summary'),
+        poolSummary: $('poolSummary'),
+        statusBox: $('statusBox'),
+        presetsWrap: $('presetsWrap'),
+        copyQuotaMarksBtn: $('copyQuotaMarksBtn'),
+        quotaGrid: $('quotaGrid'),
+        quotaTotalInfo: $('quotaTotalInfo'),
+        generateAllQuotaBtn: $('generateAllQuotaBtn'),
+        distinctColorsWrap: $('distinctColorsWrap'),
+        colorFilterGrid: $('colorFilterGrid'),
+        copyColorsMarksBtn: $('copyColorsMarksBtn'),
+        resetColorsBtn: $('resetColorsBtn'),
+        fixedInput: $('fixedInput'),
+        euroInput: $('euroInput'),
+        limitSelect: $('limitSelect'),
+        generateBtn: $('generateBtn'),
+        clearMarksBtn: $('clearMarksBtn'),
+        resetDefaultsBtn: $('resetDefaultsBtn'),
+        mathNote: $('mathNote'),
+        statTotalLabel: $('statTotalLabel'),
+        statTotal: $('statTotal'),
+        statSchemaTotal: $('statSchemaTotal'),
+        statReduced: $('statReduced'),
+        statSavings: $('statSavings'),
+        distNote: $('distNote'),
+        drawnCountText: $('drawnCountText'),
+        drawnMainInput: $('drawnMainInput'),
+        drawnEuroInput: $('drawnEuroInput'),
+        checkBtn: $('checkBtn'),
+        checkSummary: $('checkSummary'),
+        resultsControls: $('resultsControls'),
+        filterWinsCheckbox: $('filterWinsCheckbox'),
+        displayedBadge: $('displayedBadge'),
+        copyBtn: $('copyBtn'),
+        downloadTxtBtn: $('downloadTxtBtn'),
+        ticketsGrid: $('ticketsGrid'),
+        loadMoreWrap: $('loadMoreWrap'),
+        loadMoreInfo: $('loadMoreInfo'),
+        loadMoreBtn: $('loadMoreBtn'),
+        showAllBtn: $('showAllBtn'),
+        selfCheckBtn: $('selfCheckBtn'),
+        topSelfCheckBtn: $('topSelfCheckBtn'),
+        selfCheckOutput: $('selfCheckOutput')
+      };
+
+      var state = {
+        tickets: [],
+        filteredList: [],
+        visibleCount: PAGE_SIZE,
+        drawnMainSet: new Set(),
+        drawnEuroSet: new Set(),
+        fixedSet: new Set(),
+        quota: DEFAULT_QUOTA.slice(),
+        colorFilter: { PP: null, PI: null, IP: null, II: null },
+        distinctColors: null,
+        hasGenerated: false
+      };
+
+      var COLOR_ORDER = ['PP', 'PI', 'IP', 'II'];
+      var COLOR_META = [
+        { code: 'PP', name: 'Bleumarin', dot: 'bg-[#1d4ed8]', active: 'border-blue-500/50 bg-blue-950/25' },
+        { code: 'PI', name: 'Verde', dot: 'bg-[#059669]', active: 'border-emerald-500/50 bg-emerald-950/25' },
+        { code: 'IP', name: 'Violet', dot: 'bg-[#7c3aed]', active: 'border-violet-500/50 bg-violet-950/25' },
+        { code: 'II', name: 'Roșu', dot: 'bg-[#dc2626]', active: 'border-red-500/50 bg-red-950/25' }
+      ];
+
+      function isColorFilterActive(cf, dCol) {
+        if (dCol !== null && dCol !== undefined) return true;
+        if (!cf) return false;
+        return COLOR_ORDER.some(function (c) { return cf[c] !== null && cf[c] !== undefined; });
+      }
+      function formatColorFilter(cf, dCol) {
+        var out = [];
+        if (dCol !== null && dCol !== undefined) out.push(dCol + '/4 culori');
+        if (cf) COLOR_ORDER.forEach(function (c) { if (cf[c] !== null && cf[c] !== undefined) out.push(c + '=' + cf[c]); });
+        return out.join(', ');
+      }
+
+      function setStatus(msg, type) {
+        if (!dom.statusBox) return;
+        var base = 'rounded-xl border px-4 py-3 text-sm font-medium ';
+        if (type === 'error') base += 'bg-red-950/50 border-red-500/40 text-red-200';
+        else if (type === 'success') base += 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200';
+        else base += 'bg-sky-950/40 border-sky-500/40 text-sky-200';
+        dom.statusBox.className = base;
+        dom.statusBox.textContent = msg;
+      }
+
+      function parseNums(raw, min, max) {
+        var lo = Number.isFinite(min) ? min : 1;
+        var hi = Number.isFinite(max) ? max : 50;
+        if (typeof raw !== 'string' || !raw.trim()) return [];
+        var parts = raw.split(/[\s,;/|]+/).filter(Boolean);
+        var set = new Set();
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          if (!/^\d+$/.test(p)) continue;
+          var n = Number(p);
+          if (Number.isInteger(n) && n >= lo && n <= hi) set.add(n);
+        }
+        return Array.from(set).sort(function (a, b) { return a - b; });
+      }
+
+      function getParityCode(n) {
+        var safe = Math.max(0, Math.floor(Number(n) || 0));
+        var tEven = Math.floor(safe / 10) % 2 === 0;
+        var uEven = (safe % 10) % 2 === 0;
+        if (tEven && uEven) return 'PP';
+        if (tEven && !uEven) return 'PI';
+        if (!tEven && uEven) return 'IP';
+        return 'II';
+      }
+
+      function getParityClass(n) {
+        var c = getParityCode(n);
+        return c === 'PP' ? 'ball-pp' : c === 'PI' ? 'ball-pi' : c === 'IP' ? 'ball-ip' : 'ball-ii';
+      }
+
+      function binomial(n, k) {
+        var nn = Math.floor(Number(n)), kk = Math.floor(Number(k));
+        if (!Number.isFinite(nn) || !Number.isFinite(kk) || nn < 0 || kk < 0 || kk > nn) return 0;
+        if (kk === 0 || kk === nn) return 1;
+        var m = Math.min(kk, nn - kk), res = 1;
+        for (var i = 1; i <= m; i++) res = (res * (nn - i + 1)) / i;
+        return Math.round(res);
+      }
+
+      function combinations(arr, k, maxResults) {
+        var out = [];
+        if (!Array.isArray(arr)) return out;
+        var kNum = Math.floor(Number(k));
+        if (!Number.isFinite(kNum) || kNum < 0 || kNum > arr.length) return out;
+        if (kNum === 0) return [[]];
+        if (arr.length === 0) return out;
+        var cap = Number.isFinite(maxResults) && maxResults > 0 ? Math.floor(maxResults) : Infinity;
+        var cur = [];
+        function dfs(start) {
+          if (out.length >= cap) return;
+          if (cur.length === kNum) { out.push(cur.slice()); return; }
+          var rem = kNum - cur.length;
+          for (var i = start; i <= arr.length - rem; i++) {
+            cur.push(arr[i]);
+            dfs(i + 1);
+            cur.pop();
+            if (out.length >= cap) return;
+          }
+        }
+        dfs(0);
+        return out;
+      }
+
+      function getLineIndexForNumber(n, lines) {
+        for (var i = 0; i < 4; i++) { if (lines[i] && lines[i].indexOf(n) >= 0) return i; }
+        if (n <= 25) return n % 2 === 0 ? 0 : 1;
+        return n % 2 === 0 ? 2 : 3;
+      }
+
+      function enumColorSplits(target, caps) {
+        var res = [], cur = [0, 0, 0, 0];
+        function dfs(idx, left) {
+          if (idx === 3) { if (left <= caps[3]) { cur[3] = left; res.push(cur.slice()); } return; }
+          var mx = Math.min(left, caps[idx]);
+          for (var v = 0; v <= mx; v++) { cur[idx] = v; dfs(idx + 1, left - v); }
+        }
+        dfs(0, target);
+        return res;
+      }
+
+      function buildColorAllocations(cleanLines, fSet, remQ, cf, dCol) {
+        var buckets = [0, 1, 2, 3].map(function (i) {
+          var b = [[], [], [], []];
+          cleanLines[i].forEach(function (n) { b[COLOR_ORDER.indexOf(getParityCode(n))].push(n); });
+          return b;
+        });
+        var fCnt = [0, 0, 0, 0];
+        fSet.forEach(function (fn) { fCnt[COLOR_ORDER.indexOf(getParityCode(fn))]++; });
+        var req = COLOR_ORDER.map(function (c) { return cf[c] === undefined ? null : cf[c]; });
+        var spSum = 0, allSp = true;
+        for (var c = 0; c < 4; c++) {
+          if (req[c] === null) allSp = false;
+          else {
+            spSum += req[c];
+            if (fCnt[c] > req[c]) {
+              var m = COLOR_META[c];
+              return { blocks: [], total: 0, buckets: buckets, error: 'Conflict culoare ' + m.code + ' (' + m.name + '): ai ' + fCnt[c] + (fCnt[c] === 1 ? ' număr fix' : ' numere fixe') + ' de această culoare, dar filtrul cere ' + req[c] + '.' };
+            }
+          }
+        }
+        if (spSum > 5) return { blocks: [], total: 0, buckets: buckets, error: 'Suma filtrelor de culori depășește 5 (acum este ' + spSum + ').' };
+        if (allSp && spSum !== 5) return { blocks: [], total: 0, buckets: buckets, error: 'Dacă setezi toate cele 4 culori, suma lor trebuie să fie exact 5 (acum este ' + spSum + ').' };
+        if (dCol !== null && dCol !== undefined) {
+          var mnD = 0, mxD = 0;
+          for (var cd = 0; cd < 4; cd++) {
+            if (fCnt[cd] > 0 || (req[cd] !== null && req[cd] > 0)) mnD++;
+            if (req[cd] !== 0) mxD++;
+          }
+          if (dCol < mnD || dCol > mxD) {
+            return { blocks: [], total: 0, buckets: buckets, error: 'Conflict ' + dCol + '/4 culori: cu setările curente poți avea între ' + mnD + ' și ' + mxD + ' culori distincte.' };
+          }
+        }
+        var remReq = req.map(function (v, idx) { return v === null ? null : v - fCnt[idx]; });
+        var lineSplits = [0, 1, 2, 3].map(function (i) {
+          var caps = [0, 1, 2, 3].map(function (ci) {
+            var cap = buckets[i][ci].length;
+            return remReq[ci] === null ? cap : Math.min(cap, remReq[ci]);
+          });
+          return enumColorSplits(remQ[i], caps);
+        });
+        var blocks = [], total = 0, chosen = [[], [], [], []], used = [0, 0, 0, 0];
+        function search(li) {
+          if (li === 4) {
+            for (var ci = 0; ci < 4; ci++) { if (remReq[ci] !== null && used[ci] !== remReq[ci]) return; }
+            if (dCol !== null && dCol !== undefined) {
+              var pr = 0;
+              for (var cp = 0; cp < 4; cp++) if (fCnt[cp] + used[cp] > 0) pr++;
+              if (pr !== dCol) return;
+            }
+            var w = 1;
+            for (var i = 0; i < 4; i++) {
+              for (var cj = 0; cj < 4; cj++) {
+                var k = chosen[i][cj];
+                if (k > 0) { w *= binomial(buckets[i][cj].length, k); if (w === 0) return; }
+              }
+            }
+            blocks.push({ counts: chosen.map(function (r) { return r.slice(); }), weight: w });
+            total += w;
+            return;
+          }
+          var sps = lineSplits[li];
+          for (var si = 0; si < sps.length; si++) {
+            var sp = sps[si], ok = true;
+            for (var ck = 0; ck < 4; ck++) { if (remReq[ck] !== null && used[ck] + sp[ck] > remReq[ck]) { ok = false; break; } }
+            if (!ok) continue;
+            for (var cm = 0; cm < 4; cm++) used[cm] += sp[cm];
+            chosen[li] = sp;
+            search(li + 1);
+            for (var cn = 0; cn < 4; cn++) used[cn] -= sp[cn];
+          }
+        }
+        search(0);
+        if (total === 0) return { blocks: [], total: 0, buckets: buckets, error: 'Nicio variantă nu satisface simultan cota pe linii și filtrul de culori (' + formatColorFilter(cf, dCol) + ').' };
+        return { blocks: blocks, total: total, buckets: buckets };
+      }
+
+      function countExactQuota(rawLines, rawFixed, quota, rawCF, dCol) {
+        var q = quota.map(function (v) { return Math.max(0, Math.floor(v || 0)); });
+        var sum = q[0] + q[1] + q[2] + q[3];
+        var lines = [0, 1, 2, 3].map(function (i) {
+          return Array.isArray(rawLines[i]) ? Array.from(new Set(rawLines[i].filter(function (n) { return n >= 1 && n <= 50; }))) : [];
+        });
+        var fSet = new Set(rawFixed.filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 50; }));
+        var fPerLine = [0, 0, 0, 0];
+        fSet.forEach(function (fn) { fPerLine[getLineIndexForNumber(fn, lines)]++; });
+        var rem = [0,0,0,0], avail = [0,0,0,0], cleanLines = [[],[],[],[]];
+        var availByColor = { PP: 0, PI: 0, IP: 0, II: 0 };
+        var owners = {};
+        var dupError = '';
+        for (var i = 0; i < 4; i++) {
+          var av = lines[i].filter(function (n) { return !fSet.has(n); }).sort(function (a, b) { return a - b; });
+          cleanLines[i] = av;
+          avail[i] = av.length;
+          rem[i] = Math.max(0, q[i] - fPerLine[i]);
+          for (var j = 0; j < av.length; j++) {
+            var num = av[j];
+            availByColor[getParityCode(num)]++;
+            if (Object.prototype.hasOwnProperty.call(owners, num) && !dupError) {
+              dupError = 'Conflict: numărul ' + num + ' apare atât în ' + LINE_LABELS[owners[num]] + ', cât și în ' + LINE_LABELS[i] + '.';
+            } else {
+              owners[num] = i;
+            }
+          }
+        }
+        if (sum !== 5) return { total: 0, baseTotal: 0, rem: q, avail: avail, availByColor: availByColor, error: 'Suma cotelor trebuie să fie exact 5 (acum este ' + sum + ').' };
+        if (fSet.size > 5) return { total: 0, baseTotal: 0, rem: rem, avail: avail, availByColor: availByColor, error: 'Poți introduce maximum 5 numere fixe opționale (acum ai ' + fSet.size + ').' };
+        if (dupError) return { total: 0, baseTotal: 0, rem: rem, avail: avail, availByColor: availByColor, error: dupError };
+        for (var k = 0; k < 4; k++) {
+          if (fPerLine[k] > q[k]) {
+            var fLbl = fPerLine[k] === 1 ? '1 număr fix' : fPerLine[k] + ' numere fixe';
+            return { total: 0, baseTotal: 0, rem: rem, avail: avail, availByColor: availByColor, error: 'Ai introdus ' + fLbl + ' în ' + LINE_LABELS[k] + ', dar cota acestei linii este ' + q[k] + '.' };
+          }
+          if (rem[k] > avail[k]) return { total: 0, baseTotal: 0, rem: rem, avail: avail, availByColor: availByColor, error: LINE_LABELS[k] + ' cere ' + rem[k] + ' numere, dar are doar ' + avail[k] + ' disponibile.' };
+        }
+        var baseTotal = binomial(avail[0], rem[0]) * binomial(avail[1], rem[1]) * binomial(avail[2], rem[2]) * binomial(avail[3], rem[3]);
+        if (!isColorFilterActive(rawCF, dCol)) return { total: baseTotal, baseTotal: baseTotal, rem: rem, avail: avail, availByColor: availByColor };
+        var alloc = buildColorAllocations(cleanLines, fSet, rem, rawCF, dCol);
+        if (alloc.error) return { total: 0, baseTotal: baseTotal, rem: rem, avail: avail, availByColor: availByColor, error: alloc.error };
+        return { total: alloc.total, baseTotal: baseTotal, rem: rem, avail: avail, availByColor: availByColor };
+      }
+
+      function generateExactQuota(rawLines, rawFixed, quota, rawLimit, rawCF, dCol) {
+        var limit = rawLimit === 0 ? MAX_SAFE_LIMIT : (Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(MAX_SAFE_LIMIT, Math.floor(rawLimit)) : 5000);
+        var safeFixed = Array.isArray(rawFixed) ? Array.from(new Set(rawFixed.filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 50; }))).sort(function (a, b) { return a - b; }) : [];
+        if (safeFixed.length > 5) return { tickets: [], schemaTotalCount: 0, warnings: ['Maximum 5 numere fixe.'], truncatedByLimit: false };
+        var chk = countExactQuota(rawLines, safeFixed, quota, rawCF, dCol);
+        if (chk.error) return { tickets: [], schemaTotalCount: 0, warnings: [chk.error], truncatedByLimit: false };
+
+        var fSet = new Set(safeFixed);
+        var cleanLines = [0, 1, 2, 3].map(function (i) {
+          var s = Array.isArray(rawLines[i]) ? rawLines[i] : [];
+          return Array.from(new Set(s.filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= 50 && !fSet.has(n); }))).sort(function (a, b) { return a - b; });
+        });
+        function gcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a; }
+
+        if (isColorFilterActive(rawCF, dCol)) {
+          var alloc = buildColorAllocations(cleanLines, fSet, chk.rem, rawCF, dCol);
+          if (alloc.error || alloc.total === 0) return { tickets: [], schemaTotalCount: 0, warnings: [alloc.error || 'Nicio variantă.'], truncatedByLimit: false };
+          var cache = {};
+          function getCombos(li, ci, k) {
+            if (k === 0) return [[]];
+            var key = li + ':' + ci + ':' + k;
+            if (!cache[key]) cache[key] = combinations(alloc.buckets[li][ci], k);
+            return cache[key];
+          }
+          var prepared = alloc.blocks.map(function (bl) {
+            var factors = [];
+            for (var i = 0; i < 4; i++) for (var c = 0; c < 4; c++) if (bl.counts[i][c] > 0) factors.push(getCombos(i, c, bl.counts[i][c]));
+            return { factors: factors, weight: bl.weight };
+          });
+          function decodeBlock(factors, localIdx) {
+            var r = localIdx, nums = safeFixed.slice();
+            for (var f = factors.length - 1; f >= 0; f--) {
+              var lst = factors[f], pick = r % lst.length;
+              r = Math.floor(r / lst.length);
+              var ch = lst[pick];
+              for (var p = 0; p < ch.length; p++) nums.push(ch[p]);
+            }
+            nums.sort(function (a, b) { return a - b; });
+            return nums;
+          }
+          var outCF = [], totCF = alloc.total;
+          if (totCF <= limit) {
+            for (var bi = 0; bi < prepared.length; bi++) {
+              for (var xi = 0; xi < prepared[bi].weight; xi++) outCF.push(decodeBlock(prepared[bi].factors, xi));
+            }
+            return { tickets: outCF, schemaTotalCount: totCF, warnings: [], truncatedByLimit: false };
+          }
+          var ends = [], run = 0;
+          for (var pi = 0; pi < prepared.length; pi++) { run += prepared[pi].weight; ends.push(run); }
+          var stCF = Math.max(1, Math.floor(totCF / limit));
+          while (gcd(stCF, totCF) !== 1) stCF++;
+          for (var sc = 0; sc < limit; sc++) {
+            var gIdx = (sc * stCF) % totCF, lo = 0, hi = ends.length - 1;
+            while (lo < hi) { var mid = (lo + hi) >> 1; if (gIdx < ends[mid]) hi = mid; else lo = mid + 1; }
+            var prevE = lo === 0 ? 0 : ends[lo - 1];
+            outCF.push(decodeBlock(prepared[lo].factors, gIdx - prevE));
+          }
+          return {
+            tickets: outCF,
+            schemaTotalCount: totCF,
+            warnings: ['Cota ' + quota.join('-') + ' cu filtru culori (' + formatColorFilter(rawCF, dCol) + ') are ' + totCF.toLocaleString('ro-RO') + ' variante totale; alege „Toate (max 120.000)” pentru acoperire 100%.'],
+            truncatedByLimit: true
+          };
+        }
+
+        var lc = [0, 1, 2, 3].map(function (i) { return chk.rem[i] === 0 ? [[]] : combinations(cleanLines[i], chk.rem[i]); });
+        if (lc.some(function (c) { return c.length === 0; })) return { tickets: [], schemaTotalCount: 0, warnings: ['Date insuficiente în linii.'], truncatedByLimit: false };
+
+        var l0 = lc[0].length, l1 = lc[1].length, l2 = lc[2].length, l3 = lc[3].length;
+        var total = l0 * l1 * l2 * l3;
+        var out = [];
+
+        if (total <= limit) {
+          for (var i0 = 0; i0 < l0; i0++) {
+            for (var i1 = 0; i1 < l1; i1++) {
+              for (var i2 = 0; i2 < l2; i2++) {
+                for (var i3 = 0; i3 < l3; i3++) {
+                  out.push(safeFixed.concat(lc[0][i0], lc[1][i1], lc[2][i2], lc[3][i3]).sort(function (a, b) { return a - b; }));
+                }
+              }
+            }
+          }
+          return { tickets: out, schemaTotalCount: total, warnings: [], truncatedByLimit: false };
+        }
+
+        var stride = Math.max(1, Math.floor(total / limit));
+        while (gcd(stride, total) !== 1) stride++;
+        for (var s = 0; s < limit; s++) {
+          var idx = (s * stride) % total;
+          var j3 = idx % l3; idx = Math.floor(idx / l3);
+          var j2 = idx % l2; idx = Math.floor(idx / l2);
+          var j1 = idx % l1; idx = Math.floor(idx / l1);
+          var j0 = idx;
+          out.push(safeFixed.concat(lc[0][j0], lc[1][j1], lc[2][j2], lc[3][j3]).sort(function (a, b) { return a - b; }));
+        }
+        return {
+          tickets: out,
+          schemaTotalCount: total,
+          warnings: ['Cota exactă ' + quota.join('-') + ' are ' + total.toLocaleString('ro-RO') + ' variante totale; alege „Toate (max 120.000)” pentru acoperire 100%.'],
+          truncatedByLimit: true
+        };
+      }
+
+      function renderPresets() {
+        if (!dom.presetsWrap) return;
+        dom.presetsWrap.innerHTML = '';
+        var lbl = document.createElement('span');
+        lbl.className = 'text-xs text-slate-400 mr-1';
+        lbl.textContent = 'Presetări rapide:';
+        dom.presetsWrap.appendChild(lbl);
+
+        var curKey = state.quota.join('-');
+        QUOTA_PRESETS.forEach(function (preset) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          var active = preset.label === curKey;
+          btn.className = 'px-2.5 py-1.5 font-mono-num text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ' +
+            (active
+              ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+              : 'bg-[#0b1120] border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500');
+          btn.textContent = preset.label;
+          btn.addEventListener('click', function () {
+            state.quota = preset.quota.slice();
+            renderPresets();
+            renderQuotaPanel();
+          });
+          dom.presetsWrap.appendChild(btn);
+        });
+      }
+
+      function renderQuotaPanel() {
+        var q = state.quota;
+        var lines = dom.lineInputs.map(function (el) { return el ? parseNums(el.value, 1, 50) : []; });
+        var fixed = dom.fixedInput ? parseNums(dom.fixedInput.value, 1, 50) : [];
+        var info = countExactQuota(lines, fixed, q, state.colorFilter, state.distinctColors);
+        var cfActive = isColorFilterActive(state.colorFilter, state.distinctColors);
+        var cfLabel = formatColorFilter(state.colorFilter, state.distinctColors);
+        var sum = q[0] + q[1] + q[2] + q[3];
+        var h1 = q[0] + q[1];
+        var h2 = q[2] + q[3];
+
+        var unionSet = new Set();
+        lines.forEach(function (l) { l.forEach(function (n) { unionSet.add(n); }); });
+        fixed.forEach(function (n) { unionSet.add(n); });
+        var fullCount = binomial(unionSet.size, 5);
+
+        if (dom.generateBtn) {
+          dom.generateBtn.textContent = 'Generează Variante (' + (sum === 5 ? q.join('-') : 'Cotă') + ')';
+        }
+
+        if (dom.copyQuotaMarksBtn) {
+          if (state.drawnMainSet.size === 5) dom.copyQuotaMarksBtn.classList.remove('hidden');
+          else dom.copyQuotaMarksBtn.classList.add('hidden');
+        }
+
+        if (dom.quotaGrid) {
+          dom.quotaGrid.innerHTML = '';
+          var halves = [
+            { label: 'Jumătatea 1–25', count: h1, indices: [0, 1] },
+            { label: 'Jumătatea 26–50', count: h2, indices: [2, 3] }
+          ];
+          halves.forEach(function (half) {
+            var col = document.createElement('div');
+            col.className = 'rounded-xl border border-slate-800 bg-[#111827]/70 p-3.5 space-y-2.5';
+
+            var hdr = document.createElement('div');
+            hdr.className = 'flex items-baseline justify-between border-b border-slate-800 pb-2';
+            var hTitle = document.createElement('span');
+            hTitle.className = 'text-xs font-bold text-white';
+            hTitle.textContent = half.label;
+            var hCount = document.createElement('span');
+            hCount.className = 'font-mono-num text-[11px] text-slate-300';
+            hCount.textContent = half.count + ' din 5';
+            hdr.appendChild(hTitle);
+            hdr.appendChild(hCount);
+            col.appendChild(hdr);
+
+            half.indices.forEach(function (idx) {
+              var box = document.createElement('div');
+              box.className = 'flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 ' +
+                (q[idx] > 0 ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800 bg-[#0b1120]/80');
+              var left = document.createElement('div');
+              left.className = 'min-w-0';
+              var title = document.createElement('div');
+              title.className = 'text-xs font-semibold text-slate-200 truncate';
+              title.textContent = LINE_SHORT[idx];
+              var sub = document.createElement('div');
+              sub.className = 'font-mono-num text-[11px] text-slate-400';
+              sub.textContent = 'C(' + info.avail[idx] + ',' + info.rem[idx] + ') = ' + binomial(info.avail[idx], info.rem[idx]);
+              left.appendChild(title);
+              left.appendChild(sub);
+
+              var sel = document.createElement('select');
+              sel.className = 'rounded-lg border border-slate-700 bg-[#0b1120] px-2.5 py-1.5 font-mono-num text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-sky-500';
+              for (var v = 0; v <= 5; v++) {
+                var o = document.createElement('option');
+                o.value = String(v);
+                o.textContent = String(v);
+                if (v === q[idx]) o.selected = true;
+                sel.appendChild(o);
+              }
+              sel.addEventListener('change', function () {
+                state.quota[idx] = Number(sel.value);
+                renderPresets();
+                renderQuotaPanel();
+              });
+              box.appendChild(left);
+              box.appendChild(sel);
+              col.appendChild(box);
+            });
+
+            dom.quotaGrid.appendChild(col);
+          });
+        }
+
+        if (dom.copyColorsMarksBtn) {
+          if (state.drawnMainSet.size === 5) dom.copyColorsMarksBtn.classList.remove('hidden');
+          else dom.copyColorsMarksBtn.classList.add('hidden');
+        }
+        if (dom.resetColorsBtn) {
+          if (cfActive) dom.resetColorsBtn.classList.remove('hidden');
+          else dom.resetColorsBtn.classList.add('hidden');
+        }
+        if (dom.distinctColorsWrap) {
+          dom.distinctColorsWrap.innerHTML = '';
+          var dLbl = document.createElement('span');
+          dLbl.className = 'text-xs text-slate-400 mr-0.5';
+          dLbl.textContent = 'Culori distincte:';
+          dom.distinctColorsWrap.appendChild(dLbl);
+          [null, 1, 2, 3, 4].forEach(function (opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var isA = state.distinctColors === opt;
+            btn.className = 'px-2.5 py-1 font-mono-num text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ' +
+              (isA ? 'bg-sky-500 border-sky-400 text-slate-950' : 'bg-[#111827] border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-500');
+            btn.textContent = opt === null ? 'Orice' : opt + '/4';
+            btn.addEventListener('click', function () {
+              state.distinctColors = opt;
+              renderQuotaPanel();
+            });
+            dom.distinctColorsWrap.appendChild(btn);
+          });
+          var hint = document.createElement('span');
+          hint.className = 'text-[11px] text-slate-500 ml-1';
+          hint.textContent = 'ex. 3/4 = exact 3 culori din cele 4 prezente în fiecare variantă';
+          dom.distinctColorsWrap.appendChild(hint);
+        }
+
+        if (dom.colorFilterGrid) {
+          dom.colorFilterGrid.innerHTML = '';
+          COLOR_META.forEach(function (cm) {
+            var val = state.colorFilter[cm.code];
+            var isEx = val === 0, isSet = val !== null;
+            var card = document.createElement('div');
+            card.className = 'flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 ' +
+              (isEx ? 'border-slate-800 bg-[#0b1120]/60 opacity-75' : isSet ? cm.active : 'border-slate-800 bg-[#111827]/70');
+            var lft = document.createElement('div');
+            lft.className = 'min-w-0 flex items-center gap-2.5';
+            var dot = document.createElement('span');
+            dot.className = 'w-3.5 h-3.5 rounded-full shrink-0 ' + cm.dot + (isEx ? ' opacity-40' : '');
+            var txt = document.createElement('div');
+            txt.className = 'min-w-0';
+            var nm = document.createElement('div');
+            nm.className = 'text-xs font-semibold text-slate-100 truncate';
+            nm.textContent = cm.code + ' ' + cm.name;
+            var av = document.createElement('div');
+            av.className = 'font-mono-num text-[11px] text-slate-400';
+            av.textContent = info.availByColor[cm.code] + ' bile disponibile';
+            txt.appendChild(nm); txt.appendChild(av);
+            lft.appendChild(dot); lft.appendChild(txt);
+            var sel = document.createElement('select');
+            sel.className = 'rounded-lg border border-slate-700 bg-[#0b1120] px-2 py-1.5 font-mono-num text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-sky-500';
+            var anyOpt = document.createElement('option'); anyOpt.value = 'any'; anyOpt.textContent = 'Orice';
+            if (val === null) anyOpt.selected = true;
+            sel.appendChild(anyOpt);
+            for (var v = 0; v <= 5; v++) {
+              var opt = document.createElement('option'); opt.value = String(v); opt.textContent = v === 0 ? '0 (exclus)' : String(v);
+              if (val === v) opt.selected = true;
+              sel.appendChild(opt);
+            }
+            sel.addEventListener('change', function () {
+              state.colorFilter[cm.code] = sel.value === 'any' ? null : Number(sel.value);
+              renderAllBalls();
+            });
+            card.appendChild(lft); card.appendChild(sel);
+            dom.colorFilterGrid.appendChild(card);
+          });
+        }
+
+        var lim = dom.limitSelect ? Number(dom.limitSelect.value) : 5000;
+        if (dom.quotaTotalInfo) {
+          if (info.error) {
+            dom.quotaTotalInfo.className = 'text-red-300 font-medium text-xs';
+            dom.quotaTotalInfo.textContent = info.error;
+          } else {
+            dom.quotaTotalInfo.className = 'font-mono-num text-slate-300 text-xs';
+            var pctTxt = (cfActive && info.baseTotal > info.total)
+              ? ' (din ' + info.baseTotal.toLocaleString('ro-RO') + ', −' + ((1 - info.total / info.baseTotal) * 100).toFixed(1) + '%)'
+              : '';
+            dom.quotaTotalInfo.textContent =
+              'Total exact (' + q.join('-') + (cfActive ? ' · ' + cfLabel : '') + '): ' +
+              info.total.toLocaleString('ro-RO') + ' variante' + pctTxt + '  ·  ' +
+              'Jumătăți (dedus automat): ' + h1 + ' din 1–25 + ' + h2 + ' din 26–50';
+          }
+        }
+
+        if (dom.mathNote) {
+          dom.mathNote.textContent = info.error
+            ? 'Precizare matematică: ajustează cotele celor 4 linii sau filtrul de culori astfel încât să fie compatibile cu numerele fixe.'
+            : 'Precizare matematică: cota exactă ' + q.join('-') + (cfActive ? ' cu filtru culori (' + cfLabel + ')' : '') + ' (' + h1 + ' din 1–25 + ' + h2 + ' din 26–50) are ' +
+              info.total.toLocaleString('ro-RO') + ' variante din totalul de ' + fullCount.toLocaleString('ro-RO') +
+              '. Dacă generezi toate variantele filtrului activ, ai garanție 5/5 ori de câte ori extragerea respectă cota' + (cfActive ? ' și culorile alese' : '') + '; cu o limită mai mică acoperirea este parțială.';
+        }
+
+        if (dom.statSchemaTotal && !state.hasGenerated) {
+          dom.statSchemaTotal.textContent = info.error ? '—' : info.total.toLocaleString('ro-RO');
+        }
+
+        if (dom.generateAllQuotaBtn) {
+          if (!info.error && lim > 0 && info.total > lim && info.total <= MAX_SAFE_LIMIT) {
+            dom.generateAllQuotaBtn.classList.remove('hidden');
+            dom.generateAllQuotaBtn.textContent = 'Generează toate ' + info.total.toLocaleString('ro-RO');
+          } else {
+            dom.generateAllQuotaBtn.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderAllBalls() {
+        var lines = dom.lineInputs.map(function (el) { return el ? parseNums(el.value, 1, 50) : []; });
+        state.fixedSet = new Set(dom.fixedInput ? parseNums(dom.fixedInput.value, 1, 50) : []);
+        state.drawnMainSet = new Set(dom.drawnMainInput ? parseNums(dom.drawnMainInput.value, 1, 50) : []);
+        state.drawnEuroSet = new Set(dom.drawnEuroInput ? parseNums(dom.drawnEuroInput.value, 1, 50) : []);
+
+        var unionSet = new Set();
+        lines.forEach(function (l) { l.forEach(function (n) { unionSet.add(n); }); });
+        state.fixedSet.forEach(function (n) { unionSet.add(n); });
+
+        if (dom.half1Summary) dom.half1Summary.textContent = (lines[0].length + lines[1].length) + ' bile · ' + lines[0].length + 'P / ' + lines[1].length + 'I';
+        if (dom.half2Summary) dom.half2Summary.textContent = (lines[2].length + lines[3].length) + ' bile · ' + lines[2].length + 'P / ' + lines[3].length + 'I';
+        if (dom.poolSummary) dom.poolSummary.textContent = 'Pool dedus automat: ' + unionSet.size + ' numere distincte';
+        if (dom.drawnCountText) dom.drawnCountText.textContent = state.drawnMainSet.size > 0 ? state.drawnMainSet.size + ' numere principale marcate' : 'Niciun număr marcat';
+
+        for (var i = 0; i < 4; i++) {
+          var nums = lines[i];
+          if (dom.countLabels[i]) dom.countLabels[i].textContent = '(' + nums.length + (nums.length === 1 ? ' bilă)' : ' bile)');
+          var drawnInLine = nums.filter(function (n) { return state.drawnMainSet.has(n); }).length;
+          if (dom.drawnLabels[i]) dom.drawnLabels[i].textContent = drawnInLine > 0 ? drawnInLine + ' marcate alb' : '';
+          var cont = dom.ballContainers[i];
+          if (!cont) continue;
+          cont.innerHTML = '';
+          nums.forEach(function (n) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var isD = state.drawnMainSet.has(n), isF = state.fixedSet.has(n);
+            var isEx = state.colorFilter[getParityCode(n)] === 0 && !isF;
+            btn.className = 'ball-btn ' + getParityClass(n) + (isD ? ' ball-drawn' : '') + (isF ? ' ball-fixed' : '') + (isEx ? ' ball-color-excluded' : '');
+            btn.textContent = String(n);
+            btn.addEventListener('click', function () { toggleDrawn(n); });
+            cont.appendChild(btn);
+          });
+        }
+        renderPresets();
+        renderQuotaPanel();
+      }
+
+      function toggleDrawn(num) {
+        var cur = new Set(dom.drawnMainInput ? parseNums(dom.drawnMainInput.value, 1, 50) : []);
+        if (cur.has(num)) cur.delete(num); else cur.add(num);
+        if (dom.drawnMainInput) dom.drawnMainInput.value = Array.from(cur).sort(function (a, b) { return a - b; }).join(', ');
+        renderAllBalls();
+        if (state.hasGenerated) updateVerificationAndTickets();
+      }
+
+      function formatExport(list) {
+        return list.map(function (item) {
+          return (item.idx + 1) + '. ' + item.main.join(', ') + (item.euro.length ? ' + E: ' + item.euro.join(', ') : '');
+        }).join('\n');
+      }
+
+      function renderTicketsPage() {
+        var grid = dom.ticketsGrid;
+        if (!grid) return;
+        grid.innerHTML = '';
+        var list = state.filteredList;
+        var isChecking = state.drawnMainSet.size > 0;
+        if (dom.displayedBadge) {
+          dom.displayedBadge.textContent = (isChecking && dom.filterWinsCheckbox && dom.filterWinsCheckbox.checked)
+            ? list.length + ' / ' + state.tickets.length + ' câștigătoare (3–5)'
+            : list.length.toLocaleString('ro-RO') + ' variante';
+        }
+        if (!list.length) {
+          grid.innerHTML = '<div class="col-span-full rounded-xl border border-slate-800 bg-[#0b1120] py-8 px-4 text-center text-sm text-slate-400">Nu există variante care să respecte filtrul curent.</div>';
+          if (dom.loadMoreWrap) dom.loadMoreWrap.classList.add('hidden');
+          return;
+        }
+        var slice = list.slice(0, state.visibleCount);
+        var frag = document.createDocumentFragment();
+        slice.forEach(function (item) {
+          var isBig = isChecking && item.mainMatches >= 3;
+          var card = document.createElement('div');
+          card.className = 'rounded-xl px-3.5 py-3 border ' + (isBig ? 'bg-amber-950/25 border-amber-400/60' : 'bg-slate-900/70 border-slate-800');
+          var hdr = document.createElement('div');
+          hdr.className = 'flex items-center justify-between mb-2';
+          var idS = document.createElement('span');
+          idS.className = 'font-mono-num text-[11px] text-slate-400';
+          idS.textContent = '#' + (item.idx + 1);
+          hdr.appendChild(idS);
+          if (isChecking && item.mainMatches >= 2) {
+            var bdg = document.createElement('span');
+            bdg.className = 'font-mono-num text-[11px] font-bold ' + (item.mainMatches >= 3 ? 'text-amber-300' : 'text-slate-300');
+            bdg.textContent = item.mainMatches + '/5';
+            hdr.appendChild(bdg);
+          }
+          var row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center gap-1.5';
+          item.main.forEach(function (n) {
+            var sp = document.createElement('span');
+            var hit = isChecking && state.drawnMainSet.has(n);
+            sp.className = 'inline-flex items-center justify-center w-8 h-8 rounded-full font-mono-num text-xs font-bold ' +
+              (hit ? 'bg-amber-400 text-slate-950 outline outline-2 outline-white outline-offset-1' : getParityClass(n));
+            sp.textContent = String(n);
+            row.appendChild(sp);
+          });
+          if (item.euro.length) {
+            var pl = document.createElement('span');
+            pl.className = 'text-slate-500 font-mono-num text-xs mx-0.5';
+            pl.textContent = '+';
+            row.appendChild(pl);
+            item.euro.forEach(function (e) {
+              var esp = document.createElement('span');
+              var eH = state.drawnEuroSet.has(e);
+              esp.className = 'inline-flex items-center justify-center w-7 h-7 rounded-md font-mono-num text-[11px] font-bold border ' +
+                (eH ? 'bg-cyan-300 text-slate-950 border-white' : 'bg-cyan-950/70 text-cyan-200 border-cyan-800/70');
+              esp.textContent = String(e);
+              row.appendChild(esp);
+            });
+          }
+          card.appendChild(hdr); card.appendChild(row); frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+        if (dom.loadMoreWrap) {
+          if (list.length > slice.length) {
+            dom.loadMoreWrap.classList.remove('hidden');
+            if (dom.loadMoreInfo) dom.loadMoreInfo.textContent = 'Afișate ' + slice.length.toLocaleString('ro-RO') + ' din ' + list.length.toLocaleString('ro-RO') + ' variante.';
+          } else dom.loadMoreWrap.classList.add('hidden');
+        }
+      }
+
+      function updateVerificationAndTickets() {
+        var isChecking = state.drawnMainSet.size > 0;
+        var counts = { 5: 0, 4: 0, 3: 0, 2: 0 };
+        var enriched = state.tickets.map(function (t, idx) {
+          var m = 0, em = 0;
+          t.main.forEach(function (n) { if (state.drawnMainSet.has(n)) m++; });
+          t.euro.forEach(function (e) { if (state.drawnEuroSet.has(e)) em++; });
+          if (counts[m] !== undefined) counts[m]++;
+          return { idx: idx, main: t.main, euro: t.euro, mainMatches: m, euroMatches: em };
+        });
+        var fW = isChecking && dom.filterWinsCheckbox && dom.filterWinsCheckbox.checked;
+        state.filteredList = fW
+          ? enriched.filter(function (x) { return x.mainMatches >= 3; }).sort(function (a, b) { return (b.mainMatches - a.mainMatches) || (b.euroMatches - a.euroMatches) || (a.idx - b.idx); })
+          : enriched;
+        if (dom.checkSummary) {
+          if (state.hasGenerated && isChecking) {
+            dom.checkSummary.classList.remove('hidden');
+            dom.checkSummary.textContent = 'Extragere verificată (' + Array.from(state.drawnMainSet).sort(function (a, b) { return a - b; }).join(', ') + ') — 5/5: ' + counts[5] + ' · 4/5: ' + counts[4] + ' · 3/5: ' + counts[3] + ' · 2/5: ' + counts[2];
+          } else dom.checkSummary.classList.add('hidden');
+        }
+        state.visibleCount = PAGE_SIZE;
+        renderTicketsPage();
+        return counts;
+      }
+
+      function runGenerate(overrideLimit) {
+        try {
+          var lines = dom.lineInputs.map(function (el) { return el ? parseNums(el.value, 1, 50) : []; });
+          var fixed = dom.fixedInput ? parseNums(dom.fixedInput.value, 1, 50) : [];
+          if (fixed.length > 5) { setStatus('Maximum 5 numere fixe.', 'error'); return; }
+          var euro = dom.euroInput ? parseNums(dom.euroInput.value, 1, 50) : [];
+          var lim = typeof overrideLimit === 'number' ? overrideLimit : (dom.limitSelect ? Number(dom.limitSelect.value) : 5000);
+          if (typeof overrideLimit === 'number' && dom.limitSelect) dom.limitSelect.value = String(overrideLimit);
+
+          var gen = generateExactQuota(lines, fixed, state.quota, lim, state.colorFilter, state.distinctColors);
+          var cfSuffix = isColorFilterActive(state.colorFilter, state.distinctColors) ? ' · Culori: ' + formatColorFilter(state.colorFilter, state.distinctColors) : '';
+          var euroPairs = euro.length >= 2 ? combinations(euro, 2, 200) : [];
+          state.tickets = gen.tickets.map(function (main, idx) {
+            return { main: main, euro: euroPairs.length ? euroPairs[idx % euroPairs.length] : (euro.length === 1 ? [euro[0]] : []) };
+          });
+          state.hasGenerated = true;
+
+          var union = new Set();
+          lines.forEach(function (l) { l.forEach(function (n) { union.add(n); }); });
+          fixed.forEach(function (n) { union.add(n); });
+          var full = binomial(union.size, 5);
+          var red = state.tickets.length;
+          var sav = full > 0 ? Math.max(0, (1 - red / full) * 100).toFixed(2) : '0.00';
+
+          if (dom.statTotalLabel) dom.statTotalLabel.textContent = 'Sistem Complet C(' + union.size + ', 5)';
+          if (dom.statTotal) dom.statTotal.textContent = full.toLocaleString('ro-RO');
+          if (dom.statSchemaTotal) dom.statSchemaTotal.textContent = gen.schemaTotalCount.toLocaleString('ro-RO');
+          if (dom.statReduced) dom.statReduced.textContent = red.toLocaleString('ro-RO');
+          if (dom.statSavings) dom.statSavings.textContent = sav + '%';
+          if (dom.distNote) {
+            dom.distNote.classList.remove('hidden');
+            dom.distNote.textContent = 'Cotă activă: L1=' + state.quota[0] + ', L2=' + state.quota[1] + ', L3=' + state.quota[2] + ', L4=' + state.quota[3] + cfSuffix +
+              (gen.truncatedByLimit ? ' · acoperire parțială (' + red.toLocaleString('ro-RO') + ' din ' + gen.schemaTotalCount.toLocaleString('ro-RO') + ').' : ' · acoperire 100% completă pe această cotă.');
+          }
+          if (dom.resultsControls) dom.resultsControls.classList.remove('hidden');
+          renderQuotaPanel();
+          updateVerificationAndTickets();
+
+          if (gen.warnings.length && red === 0) setStatus(gen.warnings.join(' '), 'error');
+          else if (gen.warnings.length) setStatus('S-au generat ' + red.toLocaleString('ro-RO') + ' variante. ' + gen.warnings.join(' '), 'info');
+          else setStatus('S-au generat ' + red.toLocaleString('ro-RO') + ' variante exacte (acoperire 100% pe cota ' + state.quota.join('-') + cfSuffix + ').', 'success');
+        } catch (err) {
+          setStatus('Eroare la generare: ' + (err && err.message ? err.message : String(err)), 'error');
+        }
+      }
+
+      function runSelfCheck() {
+        var def = DEFAULTS.map(function (t) { return parseNums(t, 1, 50); });
+        var out = [];
+        var p = parseNums('2, abc, 50; 0 51 12.5 4, 2, 18', 1, 50);
+        out.push({ name: 'parseNums defensiv', passed: JSON.stringify(p) === '[2,4,18,50]', detail: '[' + p.join(', ') + ']' });
+        out.push({ name: 'combinations defensiv', passed: combinations(null, 2).length === 0 && combinations([1,2], 5).length === 0 && combinations([1,2,3,4], 2).length === 6, detail: 'OK' });
+        var ex = generateExactQuota(def, [], [1, 0, 2, 2], 0);
+        var hasDraw = ex.tickets.some(function (t) { return t.join(',') === '18,38,41,43,46'; });
+        out.push({ name: 'Cota exactă 1-0-2-2 (fără fixe)', passed: ex.tickets.length === 61776 && hasDraw, detail: ex.tickets.length.toLocaleString('ro-RO') + ' variante · include (18,38,41,43,46): ' + (hasDraw ? 'DA' : 'NU') });
+        var fx = generateExactQuota(def, [2], [1, 0, 2, 2], 0);
+        out.push({ name: 'Protecție fixe opționale (test cu 1 număr)', passed: fx.tickets.length === 5148, detail: '1 fix în L1 ⇒ ' + fx.tickets.length.toLocaleString('ro-RO') + ' variante (nu este activ implicit)' });
+        var bad = generateExactQuota(def, [], [2, 2, 2, 2], 100);
+        out.push({ name: 'Protecție sumă cotă ≠ 5', passed: bad.tickets.length === 0 && bad.warnings.length > 0, detail: 'Respins corect cu avertizare' });
+        var cf = generateExactQuota(def, [], [1, 0, 2, 2], 0, { PP: 1, PI: 2, IP: 2, II: 0 });
+        out.push({ name: 'Filtru culori exact (PP=1, PI=2, IP=2, II=0)', passed: cf.tickets.length === 6615 && cf.tickets.some(function (t) { return t.join(',') === '18,38,41,43,46'; }), detail: cf.tickets.length.toLocaleString('ro-RO') + ' variante (din 61.776)' });
+        var excl = generateExactQuota(def, [], [1, 0, 2, 2], 0, { PP: null, PI: null, IP: null, II: 0 });
+        out.push({ name: 'Excludere culoare (II=0)', passed: excl.tickets.length === 19656, detail: excl.tickets.length.toLocaleString('ro-RO') + ' variante fără roșii' });
+        var d3 = generateExactQuota(def, [], [1, 0, 2, 2], 0, { PP: null, PI: null, IP: null, II: null }, 3);
+        var d2 = generateExactQuota(def, [], [1, 0, 2, 2], 0, { PP: null, PI: null, IP: null, II: null }, 2);
+        out.push({ name: 'Culori distincte (3/4 și 2/4)', passed: d3.tickets.length > 0 && d2.tickets.length > 0 && d3.tickets.some(function (t) { return t.join(',') === '18,38,41,43,46'; }), detail: '3/4 ⇒ ' + d3.tickets.length.toLocaleString('ro-RO') + ' · 2/4 ⇒ ' + d2.tickets.length.toLocaleString('ro-RO') });
+        return out;
+      }
+
+      function displaySelfCheck() {
+        var res = runSelfCheck();
+        console.info('[Generator Loto Self-Check]', res);
+        var okCount = res.filter(function (r) { return r.passed; }).length;
+        if (dom.selfCheckOutput) {
+          dom.selfCheckOutput.classList.remove('hidden');
+          dom.selfCheckOutput.innerHTML = '';
+          res.forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs';
+            var l = document.createElement('span');
+            l.className = 'font-medium ' + (item.passed ? 'text-emerald-300' : 'text-red-300');
+            l.textContent = (item.passed ? 'OK · ' : 'EROARE · ') + item.name;
+            var r = document.createElement('span');
+            r.className = 'font-mono-num text-slate-400';
+            r.textContent = item.detail;
+            row.appendChild(l); row.appendChild(r); dom.selfCheckOutput.appendChild(row);
+          });
+        }
+        setStatus('Self-Check finalizat: ' + okCount + '/' + res.length + ' teste trecute.', okCount === res.length ? 'success' : 'error');
+      }
+
+      dom.lineInputs.forEach(function (inp) { if (inp) inp.addEventListener('input', renderAllBalls); });
+      if (dom.fixedInput) dom.fixedInput.addEventListener('input', renderAllBalls);
+      if (dom.limitSelect) dom.limitSelect.addEventListener('change', renderQuotaPanel);
+      if (dom.drawnMainInput) dom.drawnMainInput.addEventListener('input', function () { renderAllBalls(); if (state.hasGenerated) updateVerificationAndTickets(); });
+      if (dom.drawnEuroInput) dom.drawnEuroInput.addEventListener('input', function () { renderAllBalls(); if (state.hasGenerated) updateVerificationAndTickets(); });
+      if (dom.generateBtn) dom.generateBtn.addEventListener('click', function () { runGenerate(); });
+      if (dom.generateAllQuotaBtn) dom.generateAllQuotaBtn.addEventListener('click', function () { runGenerate(0); });
+      if (dom.copyQuotaMarksBtn) dom.copyQuotaMarksBtn.addEventListener('click', function () {
+        var nums = parseNums(dom.drawnMainInput.value, 1, 50);
+        if (nums.length !== 5) return;
+        var lines = dom.lineInputs.map(function (el) { return parseNums(el.value, 1, 50); });
+        var q = [0, 0, 0, 0];
+        nums.forEach(function (n) { q[getLineIndexForNumber(n, lines)]++; });
+        state.quota = q;
+        renderPresets();
+        renderQuotaPanel();
+        setStatus('Cotă preluată din marcaje: ' + q.join('-'), 'success');
+      });
+      if (dom.copyColorsMarksBtn) dom.copyColorsMarksBtn.addEventListener('click', function () {
+        var nums = parseNums(dom.drawnMainInput.value, 1, 50);
+        if (nums.length !== 5) return;
+        var next = { PP: 0, PI: 0, IP: 0, II: 0 };
+        nums.forEach(function (n) { next[getParityCode(n)]++; });
+        state.colorFilter = next;
+        state.distinctColors = null;
+        renderAllBalls();
+        setStatus('Culori preluate din marcaje: ' + formatColorFilter(next, null), 'success');
+      });
+      if (dom.resetColorsBtn) dom.resetColorsBtn.addEventListener('click', function () {
+        state.colorFilter = { PP: null, PI: null, IP: null, II: null };
+        state.distinctColors = null;
+        renderAllBalls();
+        setStatus('Filtrul de culori a fost resetat.', 'info');
+      });
+      if (dom.clearMarksBtn) dom.clearMarksBtn.addEventListener('click', function () {
+        if (dom.drawnMainInput) dom.drawnMainInput.value = '';
+        if (dom.drawnEuroInput) dom.drawnEuroInput.value = '';
+        renderAllBalls();
+        if (state.hasGenerated) updateVerificationAndTickets();
+        setStatus('Marcajele albe au fost curățate.', 'info');
+      });
+      if (dom.resetDefaultsBtn) dom.resetDefaultsBtn.addEventListener('click', function () {
+        for (var i = 0; i < 4; i++) if (dom.lineInputs[i]) dom.lineInputs[i].value = DEFAULTS[i];
+        if (dom.fixedInput) dom.fixedInput.value = '';
+        if (dom.euroInput) dom.euroInput.value = '';
+        state.quota = DEFAULT_QUOTA.slice();
+        state.colorFilter = { PP: null, PI: null, IP: null, II: null };
+        state.distinctColors = null;
+        renderAllBalls();
+        setStatus('Listele 1–50, cota 1-0-2-2 și filtrul de culori au fost resetate.', 'info');
+      });
+      if (dom.checkBtn) dom.checkBtn.addEventListener('click', function () {
+        var mn = dom.drawnMainInput ? parseNums(dom.drawnMainInput.value, 1, 50) : [];
+        if (dom.drawnMainInput) dom.drawnMainInput.value = mn.join(', ');
+        renderAllBalls();
+        if (!state.hasGenerated) { setStatus('Generează mai întâi variantele.', 'info'); return; }
+        var c = updateVerificationAndTickets();
+        setStatus('Verificare: 5/5=' + c[5] + ', 4/5=' + c[4] + ', 3/5=' + c[3] + ', 2/5=' + c[2] + '.', 'success');
+      });
+      if (dom.filterWinsCheckbox) dom.filterWinsCheckbox.addEventListener('change', function () { if (state.hasGenerated) updateVerificationAndTickets(); });
+      if (dom.loadMoreBtn) dom.loadMoreBtn.addEventListener('click', function () { state.visibleCount += PAGE_SIZE; renderTicketsPage(); });
+      if (dom.showAllBtn) dom.showAllBtn.addEventListener('click', function () { state.visibleCount = state.filteredList.length; renderTicketsPage(); });
+      if (dom.copyBtn) dom.copyBtn.addEventListener('click', function () {
+        var text = formatExport(state.filteredList);
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { setStatus('Copiat în clipboard.', 'success'); });
+      });
+      if (dom.downloadTxtBtn) dom.downloadTxtBtn.addEventListener('click', function () {
+        var text = formatExport(state.filteredList);
+        if (!text) return;
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = 'variante_loto_5din50_' + state.filteredList.length + '.txt';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      });
+      if (dom.selfCheckBtn) dom.selfCheckBtn.addEventListener('click', displaySelfCheck);
+      if (dom.topSelfCheckBtn) dom.topSelfCheckBtn.addEventListener('click', function () { displaySelfCheck(); var s = $('selfcheck'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth' }); });
+
+      renderAllBalls();
+    })();
+  </script>
+</body>
+</html>
