@@ -1,4 +1,4 @@
-# Generator Loto 5/50 — 4 Liste
+# Generator Loto 5/50 — Matrice Linii 1 / 4
 
 Aplicație web pentru generarea și verificarea variantelor de loto 5/50. Interfața permite configurarea a patru liste de numere, aplicarea cotelor pe liste, filtrarea după culoare/paritate, verificarea unei extrageri și exportul variantelor generate.
 
